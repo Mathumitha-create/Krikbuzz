@@ -1,0 +1,10 @@
+{
+  "beforeSequence": 232,
+  "afterSequence": 239,
+  "recoveredState": true,
+  "newSequencesContiguous": true,
+  "newDeliveries": 7,
+  "database": "PostgreSQL 16.16",
+  "instancesRestarted": 2,
+  "persistedScoreVerified": true
+}

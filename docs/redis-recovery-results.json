@@ -1,0 +1,11 @@
+{
+  "outageMs": 7500,
+  "startSequence": 331,
+  "endSequence": 335,
+  "expectedDeliveries": 4,
+  "receivedDeliveries": 4,
+  "missingDeliveries": 0,
+  "sequenceGaps": [],
+  "maxLatencyMs": 169,
+  "recovered": true
+}

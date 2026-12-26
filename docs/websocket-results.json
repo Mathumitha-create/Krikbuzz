@@ -1,0 +1,20 @@
+{
+  "timestamp": "2026-12-26T14:25:15.546Z",
+  "instances": 2,
+  "clients": 50,
+  "startSequence": 437,
+  "endSequence": 446,
+  "expectedPerClient": 9,
+  "expectedDeliveries": 450,
+  "receivedDeliveries": 450,
+  "missingDeliveries": 0,
+  "duplicateDeliveries": 0,
+  "sequenceGaps": [],
+  "maxLatencyMs": 200,
+  "p50LatencyMs": 61,
+  "p95LatencyMs": 195,
+  "p99LatencyMs": 200,
+  "reconnectionClients": 5,
+  "reconnectionRecovered": true,
+  "measurement": "Same host wall clock. Replay samples excluded for reconnecting clients. Other clients include initial handshake catch-up."
+}

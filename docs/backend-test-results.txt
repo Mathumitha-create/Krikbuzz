@@ -1,0 +1,24 @@
+-------------------------------------------------------------------------------
+Test set: com.krikbuzz.AiIntegrationTest
+-------------------------------------------------------------------------------
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.56 s -- in com.krikbuzz.AiIntegrationTest
+
+-------------------------------------------------------------------------------
+Test set: com.krikbuzz.ApiTest
+-------------------------------------------------------------------------------
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.843 s -- in com.krikbuzz.ApiTest
+
+-------------------------------------------------------------------------------
+Test set: com.krikbuzz.ConcurrencyTest
+-------------------------------------------------------------------------------
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.401 s -- in com.krikbuzz.ConcurrencyTest
+
+-------------------------------------------------------------------------------
+Test set: com.krikbuzz.CricketTest
+-------------------------------------------------------------------------------
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.094 s -- in com.krikbuzz.CricketTest
+
+-------------------------------------------------------------------------------
+Test set: com.krikbuzz.EngagementTest
+-------------------------------------------------------------------------------
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.479 s -- in com.krikbuzz.EngagementTest

@@ -1,0 +1,3 @@
+Distributed Redis rate limit: [422, 422, 422, 422, 422, 429]
+Prediction settled correctly: {"over_number": 16, "actual_runs": 7, "points": 10, "status": "SETTLED"}
+Admin authorization, server locking, unique prediction, settlement and leaderboard passed.
