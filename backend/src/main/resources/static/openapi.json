@@ -1,0 +1,891 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Krikbuzz Live API",
+    "version": "1.0.0",
+    "description": "Native WebSocket: /ws?matchId=demo&since=0. Cricket data originates in the persistent simulator. Protected writes require signed expiring JWTs."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Health",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": "ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "404": {
+            "description": "Match not found"
+          },
+          "503": {
+            "description": "Dependency temporarily unavailable"
+          }
+        }
+      }
+    },
+    "/api/auth/signup": {
+      "post": {
+        "summary": "Register fan",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "token": "JWT_TOKEN",
+                  "user": {
+                    "id": "USER_ID",
+                    "email": "fan@example.com",
+                    "name": "Cricket Fan",
+                    "role": "FAN"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "404": {
+            "description": "Match not found"
+          },
+          "503": {
+            "description": "Dependency temporarily unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "password",
+                  "name"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "example": "fan@example.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "example": "SecurePassword123!"
+                  },
+                  "name": {
+                    "type": "string",
+                    "example": "Cricket Fan"
+                  }
+                }
+              },
+              "example": {
+                "email": "fan@example.com",
+                "password": "SecurePassword123!",
+                "name": "Cricket Fan"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "summary": "Sign in",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "token": "JWT_TOKEN",
+                  "user": {
+                    "id": "USER_ID",
+                    "email": "fan@example.com",
+                    "name": "Cricket Fan",
+                    "role": "FAN"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "404": {
+            "description": "Match not found"
+          },
+          "503": {
+            "description": "Dependency temporarily unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "example": "fan@example.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "example": "SecurePassword123!"
+                  }
+                }
+              },
+              "example": {
+                "email": "fan@example.com",
+                "password": "SecurePassword123!"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/matches": {
+      "get": {
+        "summary": "List matches",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "404": {
+            "description": "Match not found"
+          },
+          "503": {
+            "description": "Dependency temporarily unavailable"
+          }
+        }
+      }
+    },
+    "/api/matches/{id}": {
+      "get": {
+        "summary": "Authoritative match snapshot",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "404": {
+            "description": "Match not found"
+          },
+          "503": {
+            "description": "Dependency temporarily unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "demo"
+            }
+          }
+        ]
+      }
+    },
+    "/api/matches/{id}/balls": {
+      "get": {
+        "summary": "Every committed delivery after sequence",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "balls"
+                  ],
+                  "properties": {
+                    "balls": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "404": {
+            "description": "Match not found"
+          },
+          "503": {
+            "description": "Dependency temporarily unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "demo"
+            }
+          },
+          {
+            "in": "query",
+            "name": "since",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 0,
+              "default": 0
+            },
+            "description": "Exclusive persistent sequence cursor. All subsequent balls returned ascending, without truncation."
+          }
+        ]
+      }
+    },
+    "/api/matches/{id}/scorecard": {
+      "get": {
+        "summary": "Scorecard",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "404": {
+            "description": "Match not found"
+          },
+          "503": {
+            "description": "Dependency temporarily unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "demo"
+            }
+          }
+        ]
+      }
+    },
+    "/api/matches/{id}/predictions": {
+      "post": {
+        "summary": "Predict upcoming over",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "404": {
+            "description": "Match not found"
+          },
+          "503": {
+            "description": "Dependency temporarily unavailable"
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "ADMIN required"
+          },
+          "409": {
+            "description": "Duplicate or locked prediction"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "demo"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "innings",
+                  "over",
+                  "bucket"
+                ],
+                "properties": {
+                  "innings": {
+                    "type": "integer",
+                    "example": 1
+                  },
+                  "over": {
+                    "type": "integer",
+                    "example": 2
+                  },
+                  "bucket": {
+                    "type": "string",
+                    "example": "6-10",
+                    "enum": [
+                      "0-5",
+                      "6-10",
+                      "11+"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "innings": 1,
+                "over": 2,
+                "bucket": "6-10"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/matches/{id}/predictions/me": {
+      "get": {
+        "summary": "My prediction history",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "404": {
+            "description": "Match not found"
+          },
+          "503": {
+            "description": "Dependency temporarily unavailable"
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "ADMIN required"
+          },
+          "409": {
+            "description": "Duplicate or locked prediction"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "demo"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/matches/{id}/leaderboard": {
+      "get": {
+        "summary": "Real settled leaderboard",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "404": {
+            "description": "Match not found"
+          },
+          "503": {
+            "description": "Dependency temporarily unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "demo"
+            }
+          }
+        ]
+      }
+    },
+    "/api/matches/{id}/chat": {
+      "get": {
+        "summary": "Approved chat history",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "404": {
+            "description": "Match not found"
+          },
+          "503": {
+            "description": "Dependency temporarily unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "demo"
+            }
+          }
+        ]
+      },
+      "post": {
+        "summary": "Post moderated chat",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "404": {
+            "description": "Match not found"
+          },
+          "503": {
+            "description": "Dependency temporarily unavailable"
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "ADMIN required"
+          },
+          "422": {
+            "description": "Abusive message rejected"
+          },
+          "429": {
+            "description": "More than five attempts per rolling ten seconds"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "demo"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "text"
+                ],
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "example": "What a fantastic six!"
+                  }
+                }
+              },
+              "example": {
+                "text": "What a fantastic six!"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/matches/{id}/ask": {
+      "post": {
+        "summary": "Ask verified match statistics",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "answer": "Verified answer based on stored match data.",
+                  "seq": 100,
+                  "source": "VERIFIED_STATISTICS"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "404": {
+            "description": "Match not found"
+          },
+          "503": {
+            "description": "Dependency temporarily unavailable"
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "ADMIN required"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "demo"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "question"
+                ],
+                "properties": {
+                  "question": {
+                    "type": "string",
+                    "example": "Who is the top scorer?"
+                  }
+                }
+              },
+              "example": {
+                "question": "Who is the top scorer?"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/matches/{id}/simulate": {
+      "post": {
+        "summary": "ADMIN: additional legal delivery",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "404": {
+            "description": "Match not found"
+          },
+          "503": {
+            "description": "Dependency temporarily unavailable"
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "ADMIN required"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "demo"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {}
+              },
+              "example": {}
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/matches/{id}/summaries": {
+      "get": {
+        "summary": "Three verified innings highlights",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "404": {
+            "description": "Match not found"
+          },
+          "503": {
+            "description": "Dependency temporarily unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "demo"
+            }
+          }
+        ]
+      }
+    },
+    "/api/admin/status": {
+      "get": {
+        "summary": "ADMIN: real operational metrics",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "404": {
+            "description": "Match not found"
+          },
+          "503": {
+            "description": "Dependency temporarily unavailable"
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "ADMIN required"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/admin/ai/retry": {
+      "post": {
+        "summary": "ADMIN: retry failed commentary",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "404": {
+            "description": "Match not found"
+          },
+          "503": {
+            "description": "Dependency temporarily unavailable"
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "ADMIN required"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {}
+              },
+              "example": {}
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/push/config": {
+      "get": {
+        "summary": "Browser push availability",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "404": {
+            "description": "Match not found"
+          },
+          "503": {
+            "description": "Dependency temporarily unavailable"
+          }
+        }
+      }
+    },
+    "/api/matches/{id}/push-subscriptions": {
+      "post": {
+        "summary": "Subscribe wicket notifications",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "404": {
+            "description": "Match not found"
+          },
+          "503": {
+            "description": "Dependency temporarily unavailable"
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "ADMIN required"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "demo"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "endpoint",
+                  "keys"
+                ],
+                "properties": {
+                  "endpoint": {
+                    "type": "string",
+                    "example": "https://fcm.googleapis.com/..."
+                  },
+                  "keys": {
+                    "type": "object",
+                    "example": {
+                      "p256dh": "PUBLIC_KEY",
+                      "auth": "AUTH_SECRET"
+                    }
+                  }
+                }
+              },
+              "example": {
+                "endpoint": "https://fcm.googleapis.com/...",
+                "keys": {
+                  "p256dh": "PUBLIC_KEY",
+                  "auth": "AUTH_SECRET"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  }
+}

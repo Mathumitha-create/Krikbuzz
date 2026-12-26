@@ -1,0 +1,45 @@
+spring:
+  task:
+    scheduling:
+      pool:
+        size: 8
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  data:
+    redis:
+      url: ${REDIS_URL:redis://localhost:6379}
+      connect-timeout: 1s
+      timeout: 1s
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+server:
+  error:
+    include-message: never
+  tomcat:
+    max-http-form-post-size: 16KB
+app:
+  jwt-secret: ${JWT_SECRET}
+  jwt-expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  redis-enabled: ${REDIS_ENABLED:true}
+  simulator-enabled: ${SIMULATOR_ENABLED:true}
+  simulator-interval-ms: ${SIMULATOR_INTERVAL_MS:3000}
+  gemini-key: ${GEMINI_API_KEY:}
+  gemini-model: ${GEMINI_MODEL:}
+  admin-email: ${ADMIN_EMAIL:}
+  admin-password: ${ADMIN_PASSWORD:}
+
+  vapid-public: ${VAPID_PUBLIC_KEY:}
+  vapid-private: ${VAPID_PRIVATE_KEY:}
+  vapid-subject: ${VAPID_SUBJECT:}
+
+springdoc:
+  swagger-ui:
+    url: /openapi.json
