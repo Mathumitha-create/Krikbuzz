@@ -54,7 +54,7 @@
     <dependency>
       <groupId>com.h2database</groupId>
       <artifactId>h2</artifactId>
-      <scope>runtime</scope>
+      <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>
@@ -121,6 +121,31 @@
     </plugins>
   </build>
   <profiles>
+    <!-- H2 is available at runtime only for an explicitly selected local build.
+         Preserve SPRING_PROFILES_ACTIVE=local Maven development commands. -->
+    <profile>
+      <id>local</id>
+      <activation>
+        <property>
+          <name>env.SPRING_PROFILES_ACTIVE</name>
+          <value>local</value>
+        </property>
+      </activation>
+      <properties>
+        <spring-boot.run.profiles>local</spring-boot.run.profiles>
+      </properties>
+      <dependencies>
+        <dependency>
+          <groupId>com.h2database</groupId>
+          <artifactId>h2</artifactId>
+          <scope>runtime</scope>
+        </dependency>
+      </dependencies>
+      <build>
+        <!-- Keep H2 artifacts separate from the production Docker artifact. -->
+        <directory>${project.basedir}/target/local</directory>
+      </build>
+    </profile>
     <profile>
       <id>integration</id>
       <build>

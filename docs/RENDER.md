@@ -26,10 +26,11 @@ Use an always-running instance: a sleeping service cannot keep `demo` running wi
 
 ## Runtime environment
 
-Set these in Render's environment settings. The local root `.env` is not copied into the image. Do not set `SPRING_PROFILES_ACTIVE=local` in production, because that selects H2.
+Set these in Render's environment settings. The local root `.env` is not copied into the image. Set `SPRING_PROFILES_ACTIVE=prod` in production. Do not select `local` or `test` on Render.
 
 | Variable | Required configuration |
 | --- | --- |
+| `SPRING_PROFILES_ACTIVE` | `prod` (PostgreSQL; H2 is excluded from the default production jar). |
 | `PORT` | Provided by Render; Spring Boot binds `0.0.0.0:${PORT:8080}`. |
 | `DATABASE_URL` | PostgreSQL JDBC URL, `jdbc:postgresql://<internal-host>:5432/<database>`, with provider-required TLS options. Render's `postgres://` URI must be converted to JDBC format. |
 | `DATABASE_USERNAME`, `DATABASE_PASSWORD` | Managed database credentials. |
@@ -61,7 +62,6 @@ From the repository root on a Docker host:
 
 ```sh
 python3 tests/build/test_maven_retry.py
-python3 tests/build/check_render_port.py
 docker build --progress=plain -t krikbuzz-backend:render ./backend
 ```
 
@@ -78,3 +78,46 @@ References: [Render Docker setup](https://render.com/docs/docker), [port binding
 - Maven Docker image tag returned HTTP 200 from Docker Hub and advertises Linux amd64 support.
 - Shell syntax, Maven settings XML and Git whitespace checks passed.
 - Docker CLI/daemon are unavailable on this machine, so a complete Docker build/run was **not executed**. The live Render configuration was not accessed and a redeployment was not triggered.
+
+## PostgreSQL driver and malformed URL correction
+
+Production explicitly uses `org.postgresql.Driver`. `DATABASE_URL` is substituted **as-is**, with no appended prefix, host or database path. `DATABASE_USERNAME` and `DATABASE_PASSWORD` supply credentials separately. PostgreSQL JDBC and Flyway's PostgreSQL module remain runtime dependencies. Flyway uses Spring Boot's application datasource; no separate Flyway URL, user or password is configured in the repository.
+
+Replace the entire Render `DATABASE_URL` value with exactly this structure, filling in the Hostname and Database fields from your Render Postgres service:
+
+```text
+SPRING_PROFILES_ACTIVE=prod
+DATABASE_URL=jdbc:postgresql://<render-postgres-host>:5432/<database-name>?sslmode=require
+DATABASE_USERNAME=<render-postgres-user>
+DATABASE_PASSWORD=<render-postgres-password>
+```
+
+Paste the values directly into Render fields, without shell quote characters. Keep one `jdbc:postgresql://` prefix and one host/database path. Do not paste `postgres://user:password@...` or `jdbc:postgresql://postgresql://...`, and do not append `localhost:5432/krikbuzz`. Choose the internal hostname only when the database and backend can communicate over Render's private network. See [Render Postgres connections](https://render.com/docs/postgresql-creating-connecting).
+
+Remove stale overrides from the service and any linked environment group before redeploying: `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_DRIVER_CLASS_NAME`, `SPRING_DATASOURCE_DRIVERCLASSNAME`, `SPRING_DATASOURCE_HIKARI_JDBC_URL`, `SPRING_DATASOURCE_HIKARI_DRIVER_CLASS_NAME`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`, `SPRING_FLYWAY_URL`, `SPRING_FLYWAY_DRIVER_CLASS_NAME`, `SPRING_FLYWAY_USER`, `SPRING_FLYWAY_PASSWORD`, and any `SPRING_APPLICATION_JSON` or custom Docker command containing old datasource/Flyway settings. These standard Spring overrides can take precedence over the documented `DATABASE_*` mapping. Never point the production service at H2 or disable migrations to bypass the connection error.
+
+H2 is test-scoped in the default Maven build. The explicit Maven `local` profile adds H2 at runtime, builds into `backend/target/local/`, and selects Spring's `local` profile for `spring-boot:run`. Existing `SPRING_PROFILES_ACTIVE=local` Maven commands activate the Maven profile automatically. For local H2 development:
+
+```sh
+# Export your root .env first, then run from the repository root:
+SPRING_PROFILES_ACTIVE=local REDIS_ENABLED=false mvn -Plocal -f backend/pom.xml spring-boot:run
+```
+
+For a standalone local H2 jar and the isolated port check, run from `backend`:
+
+```sh
+sh .mvn/package-with-retry.sh -Plocal -DskipTests package
+cd ..
+python3 tests/build/check_render_port.py
+```
+
+The production jar under `backend/target/` remains separate from local artifacts. Docker uses the default build and the unchanged Java entrypoint, without a local Spring profile or embedded credentials. Redis, JWT, Google login, Gemini, WebSockets and simulation configuration are unchanged.
+
+## PostgreSQL configuration verification — 27 December 2026
+
+- Maven 3.9.11 / Java 21 production `verify` passed **23 tests, zero failures/errors/skips**.
+- Regression tests bind Render-style environment variables to an unchanged complete JDBC URL and credentials, select PostgreSQL for `prod`, preserve explicit H2 selection for `local`, and confirm standard Spring environment overrides retain precedence.
+- A running Spring test asserts Flyway uses exactly the application `DataSource`; migrations completed successfully on isolated test databases.
+- Production executable jar inspected: PostgreSQL JDBC and Flyway PostgreSQL module present, **H2 absent**.
+- `SPRING_PROFILES_ACTIVE=local` automatically activated the Maven local build, packaged H2 separately under `target/local`, and preserved the production artifact.
+- A real connection to the Render Postgres instance has not been tested from this environment. The malformed URL and stale overrides in the Render service/environment groups must be corrected before redeployment; local configuration changes cannot edit those remote values.

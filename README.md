@@ -140,13 +140,15 @@ Open http://localhost:5173. The Vite proxy defaults to backend port 8080. For a 
 
 ### Self-contained single-instance development
 
-If PostgreSQL/Redis are unavailable, the explicit `local` profile uses file-backed H2 and a thread-safe in-memory limiter. This is a development workflow, not proof of PostgreSQL or distributed behavior.
+If PostgreSQL/Redis are unavailable, the explicit `local` Maven/Spring profile uses file-backed H2 and a thread-safe in-memory limiter. This is a development workflow, not proof of PostgreSQL or distributed behavior.
 
 ```bash
 python3 scripts/configure-local.py
 set -a; source .env; set +a
-SPRING_PROFILES_ACTIVE=local REDIS_ENABLED=false mvn -f backend/pom.xml spring-boot:run
+SPRING_PROFILES_ACTIVE=local REDIS_ENABLED=false mvn -Plocal -f backend/pom.xml spring-boot:run
 ```
+
+H2 is excluded from the production jar. The Maven `local` profile adds it at runtime and writes build artifacts under `backend/target/local/`; it also selects the Spring `local` profile for `spring-boot:run`. An exact `SPRING_PROFILES_ACTIVE=local` also activates the Maven profile automatically.
 
 The database persists under `backend/data/` when Maven runs from that module. Do not run two processes against the same H2 file.
 

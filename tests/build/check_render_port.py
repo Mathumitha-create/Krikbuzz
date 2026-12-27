@@ -10,9 +10,9 @@ import time
 import urllib.error
 import urllib.request
 
-jar = Path(__file__).resolve().parents[2] / 'backend/target/krikbuzz-1.0.0.jar'
+jar = Path(__file__).resolve().parents[2] / 'backend/target/local/krikbuzz-1.0.0.jar'
 if not jar.is_file():
-    raise SystemExit('Package the backend before running this check.')
+    raise SystemExit('Package the backend with Maven -Plocal before running this check.')
 with socket.socket() as sock:
     sock.bind(('127.0.0.1', 0))
     port = sock.getsockname()[1]

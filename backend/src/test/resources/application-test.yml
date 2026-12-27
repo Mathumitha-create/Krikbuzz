@@ -1,0 +1,5 @@
+# Selected only by the H2-backed Spring tests. PostgreSQL integration tests use
+# the production driver and their Testcontainers datasource properties.
+spring:
+  datasource:
+    driver-class-name: org.h2.Driver

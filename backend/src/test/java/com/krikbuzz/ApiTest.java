@@ -15,6 +15,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+@org.springframework.test.context.ActiveProfiles("test")
 @SpringBootTest(
     properties = {
       "spring.datasource.url=jdbc:h2:mem:test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1",
@@ -31,6 +32,14 @@ class ApiTest {
   @Autowired Simulator simulator;
   @Autowired MatchService store;
   @Autowired Predictions predictions;
+
+  @Autowired javax.sql.DataSource datasource;
+  @Autowired org.flywaydb.core.Flyway flyway;
+
+  @Test
+  void flywayUsesApplicationDatasource() {
+    assertSame(datasource, flyway.getConfiguration().getDataSource());
+  }
 
   String signup(String email) throws Exception {
     var r =
