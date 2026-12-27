@@ -43,7 +43,7 @@ public class Security {
   SecurityFilterChain chain(HttpSecurity http, @Value("${app.frontend-url}") String origin)
       throws Exception {
     var cors = new CorsConfiguration();
-    cors.setAllowedOrigins(Arrays.asList(origin.split(",")));
+    cors.setAllowedOrigins(Arrays.stream(origin.split(",")).map(String::trim).filter(x -> !x.isEmpty()).toList());
     cors.setAllowedMethods(List.of("GET", "POST", "OPTIONS"));
     cors.setAllowedHeaders(List.of("Authorization", "Content-Type"));
     var source = new UrlBasedCorsConfigurationSource();

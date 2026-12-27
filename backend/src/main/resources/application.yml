@@ -31,6 +31,9 @@ server:
     max-http-form-post-size: 16KB
 app:
   google-client-id: ${GOOGLE_CLIENT_ID:}
+  google-client-secret: ${GOOGLE_CLIENT_SECRET:}
+  google-redirect-uri: ${GOOGLE_REDIRECT_URI:}
+  google-frontend-callback-url: ${GOOGLE_FRONTEND_CALLBACK_URL:}
   jwt-secret: ${JWT_SECRET}
   jwt-expiration-ms: ${JWT_EXPIRATION_MS:86400000}
   frontend-url: ${FRONTEND_URL:http://localhost:5173}

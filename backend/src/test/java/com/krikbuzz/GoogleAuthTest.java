@@ -53,4 +53,15 @@ class GoogleAuthTest {
     when(decoder.decode("unverified")).thenReturn(unverified);
     assertThrows(Problem.class, () -> service.login("unverified"));
   }
+  @Test void oauthNonceMismatchIsRejectedBeforeAccountAccess() {
+    var users = mock(Users.class);
+    var service = new GoogleAuthService("client", users, mock(AuthService.class));
+    var decoder = mock(JwtDecoder.class);
+    ReflectionTestUtils.setField(service, "decoder", decoder);
+    when(decoder.decode("identity")).thenReturn(Jwt.withTokenValue("identity").header("alg", "RS256")
+        .subject("sub").claim("nonce", "different").claim("email_verified", true).build());
+    assertThrows(Problem.class, () -> service.authenticate("identity", "expected"));
+    verifyNoInteractions(users);
+  }
+
 }

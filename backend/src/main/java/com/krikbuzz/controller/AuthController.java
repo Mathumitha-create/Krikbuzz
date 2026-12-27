@@ -37,8 +37,15 @@ public class AuthController {
   @org.springframework.beans.factory.annotation.Autowired
   private com.krikbuzz.service.GoogleAuthService google;
 
+  @org.springframework.beans.factory.annotation.Autowired
+  private com.krikbuzz.service.GoogleOAuthSettings googleOAuthSettings;
+
   @GetMapping("/google/config")
-  public Object googleConfig() { return java.util.Map.of("clientId", google.clientId()); }
+  public Object googleConfig() {
+    return org.springframework.http.ResponseEntity.ok()
+        .cacheControl(org.springframework.http.CacheControl.noStore())
+        .body(java.util.Map.of("clientId", google.clientId(), "redirectEnabled", googleOAuthSettings.enabled()));
+  }
 
   @PostMapping("/google")
   public Object googleLogin(@Valid @RequestBody GoogleLogin r, jakarta.servlet.http.HttpServletRequest req) {

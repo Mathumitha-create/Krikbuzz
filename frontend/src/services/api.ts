@@ -5,7 +5,7 @@ export const api = axios.create({
 });
 api.interceptors.request.use((c) => {
   const t = sessionStorage.getItem("token");
-  if (t) c.headers.Authorization = `Bearer ${t}`;
+  if (t && !c.url?.startsWith("/api/auth/")) c.headers.Authorization = `Bearer ${t}`;
   return c;
 });
 export function message(e: unknown) {

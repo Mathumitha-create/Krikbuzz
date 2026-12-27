@@ -121,3 +121,7 @@ The production jar under `backend/target/` remains separate from local artifacts
 - Production executable jar inspected: PostgreSQL JDBC and Flyway PostgreSQL module present, **H2 absent**.
 - `SPRING_PROFILES_ACTIVE=local` automatically activated the Maven local build, packaged H2 separately under `target/local`, and preserved the production artifact.
 - A real connection to the Render Postgres instance has not been tested from this environment. The malformed URL and stale overrides in the Render service/environment groups must be corrected before redeployment; local configuration changes cannot edit those remote values.
+
+## Google production authentication
+
+The popup/redirect code flow additionally requires backend-only `GOOGLE_CLIENT_SECRET`, the exact `GOOGLE_REDIRECT_URI`, and `GOOGLE_FRONTEND_CALLBACK_URL`. See [Google authentication](GOOGLE_AUTH.md) for the complete Google Cloud, Vercel and Render setup and current production verification blockers. Authentication also requires a working Redis connection when `REDIS_ENABLED=true`.

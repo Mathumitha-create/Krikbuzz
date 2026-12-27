@@ -2,6 +2,7 @@ import { Routes, Route, Link } from "react-router-dom";
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
 import Auth from "./pages/Auth";
+import GoogleCallback from "./pages/GoogleCallback";
 import MatchCentre from "./pages/MatchCentre";
 import Admin from "./pages/Admin";
 import { Leaderboard } from "./components/Engagement";
@@ -11,6 +12,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/matches/demo" element={<MatchCentre />} />
+        <Route path="/auth/google/callback" element={<GoogleCallback />} />
         <Route path="/login" element={<Auth />} />
         <Route path="/signup" element={<Auth signup />} />
         <Route

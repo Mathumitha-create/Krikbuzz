@@ -82,7 +82,7 @@ The outbox publisher sends match events through Redis Pub/Sub. Each instance als
 
 Email/password signup creates FAN users. Passwords use BCrypt; signed, expiring JWTs authorize protected operations. Server-side role checks protect simulation and administrative actions. The client keeps its application token and user view in session storage.
 
-Google sign-in sends an identity credential to the backend, which verifies its signature, issuer, audience, expiry and verified-email claim. The Google subject identifies returning users. New Google users receive FAN accounts; existing password accounts are not automatically linked by matching email. A configured Google client ID and authorized frontend origin are required.
+Google sign-in uses a click-driven popup or same-tab authorization-code redirect. The backend validates browser-bound state, exchanges the code with PKCE, and verifies the Google ID token signature, issuer, audience, expiry, nonce and verified-email claim. A short-lived, verifier-bound, single-use handoff returns the application JWT through a POST exchange; Google tokens and application JWTs do not appear in callback URLs. Legacy direct ID-token login is retained for compatibility. See [Google authentication](docs/GOOGLE_AUTH.md) for the flow and production setup. The Google subject identifies returning users. New Google users receive FAN accounts; existing password accounts are not automatically linked by matching email. A configured Google client ID and authorized frontend origin are required.
 
 Secrets remain in environment settings. CORS and WebSocket origin policies use the configured frontend origins. Email verification, account recovery and refresh-token rotation remain production-hardening work.
 

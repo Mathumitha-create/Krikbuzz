@@ -18,6 +18,7 @@ public class WebSockets implements WebSocketConfigurer {
   }
 
   public void registerWebSocketHandlers(WebSocketHandlerRegistry r) {
-    r.addHandler(hub, "/ws").setAllowedOrigins(origin.split(","));
+    r.addHandler(hub, "/ws").setAllowedOrigins(java.util.Arrays.stream(origin.split(",")).map(String::trim)
+        .filter(x -> !x.isEmpty()).toArray(String[]::new));
   }
 }
