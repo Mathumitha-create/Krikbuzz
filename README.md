@@ -74,6 +74,8 @@ Kricbuzz/
 
 ## Architecture
 
+See [ARCHITECTURE.md](ARCHITECTURE.md) for component responsibilities, delivery transactions, reconnect replay, AI guardrails, deployment profiles and scaling limits.
+
 ```mermaid
 flowchart TD
   UI[React and IndexedDB] -->|REST and JWT| API[Spring Boot instances]
