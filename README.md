@@ -263,6 +263,8 @@ BASE_URL=http://localhost:8080 FAN_TOKEN=<your-token> python3 tests/contract/gem
 
 ## Deployment
 
+For Render build settings, required environment variables and Maven rate-limit recovery, see [Render deployment](docs/RENDER.md).
+
 1. Provision managed PostgreSQL and Redis on private networking; use real database credentials and TLS-enabled URLs appropriate to the provider.
 2. Build the backend container and deploy it to an always-running host with Java 21, WebSocket upgrades and no idle sleep. Set secrets through the hosting platform, configure exact origins, and enable HTTPS/WSS at the edge.
 3. Apply Flyway on startup using a controlled migration rollout. Back up PostgreSQL and test restoring it. Separate runtime and migration database roles for a hardened production rollout.
