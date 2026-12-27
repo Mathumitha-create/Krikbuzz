@@ -300,3 +300,10 @@ The proxy must pass WebSocket Upgrade/Connection headers and keep idle timeouts 
 ## Attribution
 
 The bundled stadium image is downloaded from Unsplash (`photo-1540747913346-19e32dc3e97e`) under the Unsplash license. It is stored locally to avoid a broken runtime image dependency. Fonts are Google Fonts: Barlow Condensed and DM Sans, with system fallbacks. The logo and interface are original SVG/CSS.
+
+### Google sign-in setup
+
+Create a Web application OAuth client in Google Cloud Console and add `http://localhost:5173` (and your production frontend origin) to Authorized JavaScript origins. Set `GOOGLE_CLIENT_ID` in the root `.env`, export it before starting Maven, or set it in your backend hosting environment. Compose forwards this variable automatically. Restart the backend after changing it. No Google client secret is needed for this ID-token flow. The frontend reads the public client ID from `/api/auth/google/config`.
+
+Google tokens are verified on the backend for signature, issuer, audience, expiry, and verified email. Google identities use their stable subject ID. Google accounts create FAN users only; existing password accounts are not automatically linked by email. Without a client ID the page shows that Google sign-in is unavailable. Password eye buttons work independently on login, signup, and password confirmation.
+# Krikbuzz
