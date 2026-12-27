@@ -32,6 +32,20 @@ public class AuthController {
     }
   }
 
+  public record GoogleLogin(@NotBlank @Size(max = 8192) String credential) {}
+
+  @org.springframework.beans.factory.annotation.Autowired
+  private com.krikbuzz.service.GoogleAuthService google;
+
+  @GetMapping("/google/config")
+  public Object googleConfig() { return java.util.Map.of("clientId", google.clientId()); }
+
+  @PostMapping("/google")
+  public Object googleLogin(@Valid @RequestBody GoogleLogin r, jakarta.servlet.http.HttpServletRequest req) {
+    limits.check("google-login:" + req.getRemoteAddr(), 20, 60000);
+    return google.login(r.credential());
+  }
+
   @PostMapping("/signup")
   public Object signup(@Valid @RequestBody Signup r, jakarta.servlet.http.HttpServletRequest req) {
     limits.check("signup:" + req.getRemoteAddr(), 10, 60000);

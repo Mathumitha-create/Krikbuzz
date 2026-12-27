@@ -30,6 +30,7 @@ services:
       DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
       REDIS_URL: redis://redis:6379
       REDIS_ENABLED: "true"
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       JWT_SECRET: ${JWT_SECRET:?Set a random JWT_SECRET of at least 32 characters}
       JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8088}

@@ -9,6 +9,7 @@ public class User {
   @Id public String id;
   public String name;
   public String email;
+  @Column(unique = true) public String googleSubject;
   public String passwordHash;
   public String role;
   public Instant createdAt = Instant.now();
